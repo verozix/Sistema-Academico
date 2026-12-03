@@ -1,87 +1,17 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Sistema Acadêmico</title>
-  <link
-    rel="stylesheet"
-    href="css/style.css">
-</head>
-<body>
-
-  <!-- Cabeçalho principal -->
-  <header class="cabecalho">
-    <h1 id="titulo-sistema">
-      Sistema de Gerenciamento Acadêmico
-    </h1>
-    <span>
-      Área Acadêmica
-    </span>
-  </header>
-
-  <!-- Navegação principal -->
-  <nav>
-    <ul>
-      <li><a href="index.html">Dashboard</a></li>
-      <li><a id="link-alunos" href="alunos.html">Alunos</a></li>
-      <li><a href="cursos.html">Cursos</a></li>
-      <li><a href="matriculas.html">Matrículas</a></li>
-      <li><a href="usuarios.html">Usuários</a></li>
-    </ul>
-  </nav>
-
-  <main>
-    <aside class="aviso">
-      <h2>Avisos</h2>
-      <p>O período de matrícula está aberto até o dia 30/09/2026.</p>
-    </aside>
-
-    <section id="dashboard">
-      <h2>Dashboard</h2>
-
-      <!-- Grid Container: .dashboard-grid | Grid Items: os 4 .card.
-           Os números (spans com id) são preenchidos pelo app.js
-           a partir dos arrays do dados.js (atualizarDashboard). -->
-      <div class="dashboard-grid">
-        <article class="card card-destaque">
-          <h3>Alunos</h3>
-          <p>Total: <span id="total-alunos">0</span></p>
-          <p>Ativos: <span id="ativos-alunos">0</span></p>
-        </article>
-
-        <article class="card">
-          <h3>Cursos</h3>
-          <p>Total: <span id="total-cursos">0</span></p>
-          <p>Ativos: <span id="ativos-cursos">0</span></p>
-        </article>
-
-        <article class="card">
-          <h3>Matrículas</h3>
-          <p>Total: <span id="total-matriculas">0</span></p>
-          <p>Ativos: <span id="ativos-matriculas">0</span></p>
-        </article>
-
-        <article class="card">
-          <h3>Usuários</h3>
-          <p>Total: <span id="total-usuarios">0</span></p>
-          <p>Ativos: <span id="ativos-usuarios">0</span></p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 Sistema Acadêmico</p>
-  </footer>
-
-  <!-- JavaScript: a ordem deve ser preservada:
-       1) dados.js    -> dados iniciais (valores padrão)
-       2) storage.js  -> funções de LocalStorage (usam as chaves)
-       3) app.js      -> lógica; usa os dados E as funções de storage -->
-  <script src="js/dados.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/app.js"></script>
-
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sistema de Gerenciamento Acadêmico - primeira versão em React (Aula 12)."
+    />
+    <title>Sistema de Gerenciamento Acadêmico</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

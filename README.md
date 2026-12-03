@@ -1,168 +1,195 @@
-# Sistema de Gerenciamento Acadêmico - Aula 11 (Persistência com LocalStorage)
+# Sistema de Gerenciamento Acadêmico — React (Aula 12)
 
-Atividade prática de **Programação Web I** - UNIVEST.
-Evolução do projeto da Aula 10: os dados agora são gravados no **LocalStorage** (em JSON) e continuam disponíveis depois de atualizar (F5) ou fechar a página.
+Primeira versão em **React** do Sistema de Gerenciamento Acadêmico, criada com **Vite**.
+Atividade prática de **Programação Web I** — UNIVEST (Prof. Josemar Cristiano da Silva).
+
+O projeto das aulas anteriores (HTML + CSS + JavaScript puro) foi convertido em uma **SPA**: existe um único `index.html` e a interface é montada por componentes React escritos em **JSX**.
 
 ## Estrutura
 
 ```
-sistema-academico-aula11/
-├── index.html, alunos.html, aluno-form.html, cursos.html, curso-form.html,
-│   matriculas.html, matricula-form.html, usuarios.html, usuario-form.html
-├── css/style.css
-└── js/
-    ├── dados.js     (somente os dados INICIAIS: alunosIniciais, cursosIniciais, ...)
-    ├── storage.js   (chaves + salvarDados, carregarDados, removerDados)
-    └── app.js       (lógica + DOM + eventos; usa os dois arquivos anteriores)
+sistema-academico-react/
+├── index.html          (único HTML da aplicação; contém a div #root)
+├── package.json        (scripts, dependencies e devDependencies)
+├── vite.config.js
+└── src/
+    ├── main.jsx        (ponto de entrada: createRoot + App)
+    ├── App.jsx         (componente raiz: cabeçalho, menu, dashboard, listas, rodapé)
+    ├── App.css         (estilos do App, mobile-first)
+    └── index.css       (reset e estilos globais)
 ```
 
-## Como testar
+## Como executar
 
-1. Abrir `alunos.html` com o Live Server e apertar **F12**.
-2. Cadastrar um aluno, atualizar a página (F5) e ver que ele continua. Conferir em *DevTools > Application > Local Storage*.
-3. Remover um aluno, usar **Inativar/Ativar**, buscar e filtrar. Atualizar a página e conferir o que permaneceu.
-4. **Restaurar dados iniciais** volta os alunos ao `dados.js` e grava de novo no LocalStorage.
-5. Cursos, matrículas e usuários também são cadastrados pelos formulários e salvos.
+```bash
+npm install     # instala as dependências (cria node_modules)
+npm run dev     # inicia o Vite em http://localhost:5173
+npm run build   # gera a versão de produção em dist/
+npm run preview # serve a versão de produção localmente
+```
+
+> É preciso ter o **Node.js** instalado (`node --version` e `npm --version`). Não há back-end: o Node só executa as ferramentas de desenvolvimento.
 
 ## Onde está cada exercício
 
 | Exercícios | Onde |
 |---|---|
-| 3, 23 a 29, 46, 52, 74 | `js/storage.js` |
-| 30, 75 | `js/dados.js` |
-| 4 | `<script>` no final de todas as páginas HTML |
-| 31 a 38, 40, 42 a 44, 48 a 50, 56 a 58, 60, 66, 67, 72, 76, 83 a 85 | `js/app.js` |
-| 5 a 22, 39, 41, 45, 47, 51, 53, 55, 61 a 64, 68, 70, 73 | testes no Console / navegador (comandos abaixo) |
-| 11, 17, 18, 24, 36, 54, 59, 62, 65, 69, 71, 77 a 82 | respostas abaixo |
+| 15 a 34, 41 a 52 | `src/App.jsx` |
+| 34 a 39 | `src/App.css` |
+| 35 | `src/App.css` (`.app`) |
+| 4, 11 a 13 | `index.html` e `src/main.jsx` |
+| 14 | remoção do conteúdo padrão do template do Vite |
+| 62, 63 | `npm run build` → pasta `dist/` |
+| 56 a 61, 67 a 71 | testes de erro documentados abaixo (o código entregue está correto) |
+| 1 a 3, 9, 10, 16, 19, 21 a 23, 26, 40, 47, 48, 53 a 55, 59, 63, 65, 66, 72 | respostas abaixo |
 
-### Decisões de implementação
+## Decisões de implementação
 
-- **Variável `cursos`.** Antes o array chamava `cursosCadastrados`; agora é `cursosIniciais` (no `dados.js`) e `cursos` (no `app.js`), como no enunciado.
-- **`gerarNovoId()`** usa o maior id + 1. Recebe a lista como parâmetro (padrão: `alunos`) para também servir a cursos e usuários.
-- **`alterarStatusAluno()`** redesenha com `aplicarFiltros()` e não com `renderizarAlunos(alunos)`, para respeitar a busca e o filtro que estiverem ativos. O card ganhou o botão **Inativar/Ativar**.
-- **`carregarDados()`** também devolve o valor padrão se o JSON for válido mas não for uma lista (`Array.isArray`). `salvarDados()` tem `try...catch` para o caso de o armazenamento estar cheio ou bloqueado.
-- **`restaurarTodosDados()`** (extra) restaura os quatro conjuntos de uma vez; serve para o exercício 64 (depois do `clear()`).
-- **Formulários de curso, matrícula e usuário** ganharam `id` e tratamento do `submit`, senão não haveria o que persistir nos exercícios 56 a 58. O select de alunos da matrícula é montado a partir dos alunos salvos.
-- **Usuários sem dados sensíveis (60).** A senha é lida do formulário só para a validação do campo; o objeto salvo tem apenas `id`, `nome`, `perfil` e `status`.
-- O arquivo `exercicios-aula09.js` e os experimentos do console da Aula 10 não fazem parte desta entrega.
+- **Totais derivados dos arrays** (ex. 44). `totalAlunos` é `alunos.length`, e o mesmo vale para cursos, matrículas e usuários: nenhum total é digitado à mão, então nunca fica desatualizado.
+- **Nenhuma manipulação manual do DOM** (ex. 54). Não há `document.querySelector`, `createElement`, `append` nem `innerHTML` para montar a tela — só JSX.
+- **Fragment na raiz** (ex. 21). O componente devolve `<>...</>` em vez de uma `div` extra, porque cabeçalho, menu, `main` e rodapé são irmãos.
+- **`main` com `className="app"`** (ex. 23 e 35) e cabeçalho, menu e rodapé alinhados ao mesmo container pelo CSS.
+- **Dados em constantes** (ex. 43, 49, 51). Como a aula não usa `useState`, tudo é fixo; por isso os cards mostram 2 alunos, 2 cursos, 3 matrículas e 3 usuários, igual ao resultado esperado do exercício 75.
+- **`key` em todas as listas** (ex. 48), usando o `id` de cada registro.
+- **Mobile-first** (ex. 38 a 40): o grid começa em 1 coluna e passa a 2 em `768px` e a 4 em `1024px`.
 
-## Testes no Console (exercícios 5 a 29, 47, 53, 61 a 64)
+## Testes feitos
 
-```js
-// 5 a 9
-localStorage.setItem("teste", "Funcionando");
-console.log(localStorage.getItem("teste"));      // Funcionando
-localStorage.removeItem("teste");
-console.log(localStorage.getItem("teste"));      // null
-localStorage.setItem("nomeSistema", "Sistema Acadêmico");
-console.log(localStorage.getItem("nomeSistema")); // continua após F5
-
-// 10 a 16
-const alunoTeste = { id: 1, nome: "Ana Souza", curso: "ADS", status: "ativo" };
-localStorage.setItem("alunoTeste", alunoTeste);
-console.log(localStorage.getItem("alunoTeste")); // [object Object]
-const alunoJSON = JSON.stringify(alunoTeste);
-console.log(typeof alunoJSON);                    // string
-localStorage.setItem("alunoTeste", alunoJSON);
-const alunoObjeto = JSON.parse(localStorage.getItem("alunoTeste"));
-console.log(alunoObjeto.nome);                    // Ana Souza
-
-// 19 a 22
-const alunosTeste = [{ id: 1, nome: "Ana" }, { id: 2, nome: "Carlos" }];
-localStorage.setItem("alunosTeste", JSON.stringify(alunosTeste));
-for (const aluno of JSON.parse(localStorage.getItem("alunosTeste"))) console.log(aluno.nome);
-
-// 26 a 29 (storage.js carregado)
-salvarDados(STORAGE_KEYS.alunos, alunos);
-console.log(carregarDados(STORAGE_KEYS.alunos, []));
-console.log(carregarDados("chave_inexistente", [])); // [] (valor padrão)
-
-// 47: remover e recarregar -> a aplicação volta aos dados iniciais
-removerDados(STORAGE_KEYS.alunos);
-
-// 53 e 55: JSON inválido
-localStorage.setItem(STORAGE_KEYS.alunos, "conteudo invalido"); // F5 -> catch + dados iniciais
-restaurarAlunos();                                              // corrige o que está salvo
-
-// 61 a 64
-sessionStorage.setItem("testeSessao", "ativo");
-console.log(sessionStorage.getItem("testeSessao"));
-localStorage.clear();      // apaga TODAS as chaves
-restaurarTodosDados();     // 64: grava de novo os dados iniciais
-```
+- `npm run build` conclui sem erros e gera `dist/` (HTML, CSS e JS).
+- Página aberta em `320px`, `768px` e `1024px`: sem rolagem horizontal; o grid de cards fica com 1, 2 e 4 colunas.
+- Console do navegador sem erros ou avisos do React.
 
 ## Respostas
 
-**11 - Por que o objeto não foi armazenado adequadamente?** O localStorage só guarda **strings**. Ao receber um objeto, converte-o com `toString()`, resultando em `"[object Object]"`, e os dados se perdem.
+### Node.js e npm (1 a 3)
 
-**17 - Serialização:** `JSON.stringify()` (objeto/array -> string JSON).
-**18 - Desserialização:** `JSON.parse()` (string JSON -> objeto/array).
+**1.** O Node.js executa as ferramentas de desenvolvimento fora do navegador: o `npm` (que instala os pacotes) e o `Vite` (que transforma o JSX e serve a aplicação durante o desenvolvimento).
 
-**24 - Por que o prefixo `academico_`?** Todos os sistemas da mesma origem (endereço) compartilham o mesmo localStorage. O prefixo evita que uma chave genérica como `alunos` colida com a de outro sistema e deixa claro a quem cada chave pertence.
+**2.** Não. Não estamos construindo um back-end: não há servidor de API nem banco de dados. O Node é usado apenas como ambiente das ferramentas.
 
-**36 - Por que não salvar `totalAlunos`?** É um valor **derivado**: sai de `alunos.length`. Guardá-lo duplicaria a informação e ele ficaria desatualizado se esquecêssemos de atualizá-lo. É melhor calcular a partir do array a cada vez.
+**3.** O npm é o gerenciador de pacotes do Node: instala, atualiza e remove dependências (`npm install`), guarda as versões no `package.json`/`package-lock.json` e executa os scripts do projeto (`npm run dev`, `npm run build`).
 
-**38 - Fluxo do cadastro:** Formulário -> Objeto (`novoAluno`) -> `push()` -> `salvarDados()` -> LocalStorage -> `renderizarAlunos()`.
+### package.json (9 e 10)
 
-**54 - `try...catch`:**
-1. `try` envolve o código que pode dar erro (aqui, `JSON.parse()`).
-2. `catch` recebe o erro e executa um plano B (aqui, registra o erro e devolve o valor padrão).
-3. Sem tratamento, o `JSON.parse()` lançaria `SyntaxError`, o script pararia e a página ficaria sem listas nem dashboard.
+**9.1** `scripts` são atalhos de comandos: cada nome (`dev`, `build`, `preview`, `lint`) aponta para um comando que o npm executa.
 
-**59 - Campos que não devem ficar no LocalStorage:** senha (e hash de senha), tokens de acesso/sessão, CPF e documentos, dados bancários e de cartão, e qualquer dado pessoal sensível. O localStorage fica legível no navegador, é acessível a qualquer script da página (inclusive um XSS) e não tem criptografia.
+**9.2** Em `dependencies` ficam os pacotes usados pela aplicação em produção (`react`, `react-dom`); em `devDependencies`, os usados só no desenvolvimento (`vite`, `@vitejs/plugin-react`, `oxlint`).
 
-**62 - sessionStorage x localStorage:**
-1. Após F5: o `sessionStorage` **permanece** (a mesma aba continua); o localStorage também.
-2. Após fechar a aba: o `sessionStorage` é **apagado**; o localStorage permanece.
-3. O mais adequado aqui é o **localStorage**, pois os registros devem continuar disponíveis mesmo depois de fechar o navegador.
+**10.** O npm lê a chave `dev` de `scripts` e executa o comando `"vite"`, encontrando o executável dentro de `node_modules/.bin`. Por isso `npm run dev` inicia o Vite sem precisar digitar o caminho completo.
 
-**65 - Por que `removeItem()` é mais seguro que `clear()`?** `removeItem()` apaga apenas a chave informada. `clear()` apaga **todas** as chaves da origem, inclusive as de outros sistemas e configurações, sem possibilidade de desfazer.
+### index.html e main.jsx (11 a 13)
 
-**69 - A busca deveria alterar os dados persistidos?** Não. Busca só muda **o que aparece** na tela; os registros continuam os mesmos. Salvar a cada letra digitada seria desperdício e poderia gravar uma lista filtrada no lugar da completa.
+**11.** A `div id="root"` é o ponto de montagem: é o único elemento da página em que o React escreve. Todo o resto da interface é criado por componentes dentro dela.
 
-**71 - Regra de persistência:** Cadastro -> salvar; Remoção -> salvar; Alteração -> salvar; Busca -> não salvar; Filtro -> não salvar.
+**12.** O `main.jsx` procura a `#root` no `index.html` com `document.getElementById("root")`, cria a raiz do React com `createRoot()` e renderiza o `<App />` dentro dela. Sem o `index.html` não haveria onde montar; sem o `main.jsx` o `#root` ficaria vazio.
 
-**73 - Teste de IDs:** com ids 1, 2 e 3, remover o 2 e cadastrar de novo gera o id **4** (maior id + 1 = 3 + 1). Com `length + 1` o novo aluno receberia o id 3, **duplicado**.
+**13.** Porque o JSX trata nomes em minúscula como tags HTML nativas (`div`, `h1`). A letra maiúscula indica que é um **componente** React (uma função que devolve JSX).
 
-### Ordem dos scripts (exercício 4)
+### Atualização automática (16)
 
-`dados.js` -> `storage.js` -> `app.js`. O `app.js` executa logo no início `carregarDados(STORAGE_KEYS.alunos, alunosIniciais)`, que depende de `alunosIniciais` (do `dados.js`) e de `carregarDados` e `STORAGE_KEYS` (do `storage.js`). O `storage.js` também usa o que o `dados.js` define quando restauramos. O navegador executa os scripts na ordem em que aparecem; invertida, daria `ReferenceError: ... is not defined`.
+**16.** O **Vite**, com HMR (*Hot Module Replacement*) e o Fast Refresh do React: ao salvar o arquivo, o módulo alterado é enviado ao navegador e a tela é atualizada sem recarregar a página inteira.
 
-### Diagnósticos (77 a 81)
+### JSX (19, 21 a 23)
 
-| Ex. | Situação | Problema |
-|---|---|---|
-| 77 | `localStorage.setItem("alunos", alunos)` | O array é convertido em texto (`"[object Object],..."`) e os dados se perdem. Falta o `JSON.stringify(alunos)`. |
-| 78 | `getItem("alunos")` e depois `alunos.push(...)` | `getItem()` devolve uma **string** (ou `null`), e string não tem `push()`: dá `TypeError`. Falta o `JSON.parse()`. |
-| 79 | `JSON.parse("texto inválido")` | Lança `SyntaxError` e interrompe o script, a menos que esteja em `try...catch`. |
-| 80 | Salvar em `"academico_alunos"` e ler `"academico_aluno"` | Chaves diferentes: `getItem()` devolve `null` e a aplicação cai nos dados iniciais, como se nada tivesse sido salvo. Constantes (`STORAGE_KEYS`) evitam isso. |
-| 81 | `push()` e `renderizarAlunos()` sem `salvarDados()` | O aluno aparece na tela, mas só existe na memória: após F5 ele desaparece. |
+**19.** As chaves `{ }` delimitam **expressões JavaScript** dentro do JSX: variáveis, contas, chamadas de função e operadores. O React calcula o valor e o insere como texto ou como elemento na interface.
 
-## Questões teóricas (82)
+**21.** O Fragment (`<>...</>`) agrupa vários elementos **sem criar um nó extra no DOM**. Assim o componente pode devolver irmãos (cabeçalho, menu, main, rodapé) sem uma `div` desnecessária que quebraria o layout ou a semântica.
 
-1. **Persistência:** manter os dados disponíveis depois que a página é recarregada ou fechada.
-2. **Web Storage:** API do navegador para guardar pares chave/valor (strings) no computador do usuário; tem `localStorage` e `sessionStorage`.
-3. **LocalStorage x SessionStorage:** o localStorage permanece até ser apagado; o sessionStorage dura só enquanto a aba está aberta.
-4. **JSON:** *JavaScript Object Notation*, formato de texto para representar objetos e listas.
-5. **`JSON.stringify()`:** converte objeto/array em string JSON.
-6. **`JSON.parse()`:** converte string JSON em objeto/array.
-7. **Serialização:** transformar um objeto ou array em texto para guardar ou transmitir.
-8. **Desserialização:** o caminho inverso: reconstruir o objeto ou array a partir do texto.
-9. **`setItem(chave, valor)`:** grava (ou substitui) o valor da chave.
-10. **`getItem(chave)`:** lê o valor da chave, sempre como string.
-11. **`removeItem(chave)`:** apaga uma chave específica.
-12. **Risco do `clear()`:** apaga todas as chaves da origem, inclusive as de outros sistemas, sem volta.
-13. **`getItem()` sem a chave:** devolve `null`; por isso `carregarDados()` testa `!dados` e devolve o valor padrão.
-14. **Constantes para as chaves:** evitam erros de digitação (ex. 80) e deixam a manutenção num único lugar.
-15. **Busca e filtro não persistem:** só mudam a visualização, não os dados (ex. 69).
-16. **Dashboard sem salvar:** os totais são calculados dos arrays (ex. 36).
-17. **`try...catch`:** trata erros sem interromper o programa (ex. 54).
-18. **LocalStorage x banco de dados:** limite de cerca de 5 MB, só strings, sem consultas, relacionamentos, controle de acesso, backup ou compartilhamento entre usuários/dispositivos; os dados ficam só naquele navegador e podem ser apagados pelo usuário.
-19. **Senhas no LocalStorage:** fica legível por qualquer script da página e por quem usa o computador, sem criptografia; um ataque de XSS leria tudo (ex. 59).
-20. **Função do `storage.js`:** concentrar o acesso ao LocalStorage (chaves, salvar, carregar e remover), deixando o `app.js` só com a lógica da aplicação.
+**22.** O código está errado porque devolve **dois elementos irmãos sem um pai**. Correção:
 
-## Fluxos (84 e 85)
+```jsx
+return (
+  <>
+    <h1>Sistema</h1>
+    <p>Acadêmico</p>
+  </>
+);
+```
 
-**Cadastro:** `submit` -> `preventDefault()` -> objeto -> `push()` -> `JSON.stringify()` (dentro de `salvarDados`) -> LocalStorage -> `renderizarAlunos()` -> interface atualizada.
+**23.** `class` é palavra reservada em JavaScript e não pode ser usada como nome de atributo no JSX. O React usa **`className`**, que é convertido para o atributo `class` do HTML final.
 
-**Inicialização:** página carregada -> `localStorage.getItem()` -> `JSON.parse()` (dentro de `carregarDados`) -> array -> `inicializarAplicacao()` renderiza as listas -> dashboard.
+### SPA (26)
+
+**26.** Nas aulas anteriores cada tela era um arquivo HTML próprio, ligado por links que recarregavam a página. Agora é uma **SPA**: existe um único `index.html`, e as telas (dashboard, alunos, cursos...) são componentes renderizados dentro da mesma página, sem recarregar. Isso é o que permite manter o estado e dar a sensação de aplicação.
+
+### Aulas 06 e 07 (40)
+
+Continuam sendo usados: **CSS externo** (agora importado pelo JSX), **variáveis CSS**, **Flexbox** (menu e cabeçalho), **Grid** (cards), **mobile-first** e **media queries** (breakpoints em `768px` e `1024px`). O React não substitui o CSS: só muda a forma de gerar o HTML.
+
+### Listas e map() (47, 48)
+
+**47.1** `map()` percorre o array e devolve um **novo array** com o resultado da função aplicada a cada item. Aqui ele transforma cada aluno em um `<li>`.
+
+**47.2** Não. `map()` não altera o array original; ele cria outro array (`push`, `splice` e `sort` é que modificam).
+
+**47.3** Para cada aluno, retorna um elemento JSX `<li key={aluno.id}>{aluno.nome}</li>`.
+
+**48.** A `key` é um identificador **único e estável** de cada item da lista. O React a usa para saber qual item foi adicionado, removido ou alterado, atualizando só o necessário e preservando o estado de cada elemento. Sem `key`, o React avisa no console e pode reaproveitar o nó errado.
+
+### Condicional (53)
+
+**53.** O **operador ternário**: `condição ? valorSeVerdadeiro : valorSeFalso`.
+
+### DOM x JSX (54, 55)
+
+**54.** Na Aula 10 o HTML era montado **à mão**, criando elementos e inserindo no DOM com `createElement`, `append` e `innerHTML`. Agora a tela é **descrita** em JSX e o React se encarrega de criar e atualizar o DOM.
+
+**55.** No modo imperativo são três passos (`createElement`, definir `textContent`, inserir). No JSX basta declarar `<h2>Alunos</h2>`: o React compara o resultado com o DOM atual e aplica só as diferenças.
+
+### Testes de erro (56 a 61, 67 a 71)
+
+**56.** Com `class="card"`, o React mostra no console *Invalid DOM property `class`. Did you mean `className`?* e o estilo não é aplicado. Correção: `className="card"`.
+
+**57.** `<input>` sem fechar gera erro de sintaxe no JSX: todo elemento precisa ser fechado, mesmo os vazios (`<input />`).
+
+**58.** Sem chaves, o JSX entende `totalAlunos` como **texto literal** e escreve a palavra na tela. Com `{totalAlunos}`, ele calcula a expressão e mostra o número.
+
+**59.** A convenção é **PascalCase** (primeira letra maiúscula) para componentes: `App`, `Dashboard`, `ListaAlunos`. Em minúscula, `app` seria tratado como tag HTML e não renderizaria.
+
+**60 e 61.** As informações de erro aparecem em dois lugares: no **console do DevTools** do navegador (erros de JavaScript e avisos do React) e no **terminal onde o Vite está rodando** (erros de compilação/JSX). O Vite também mostra um *overlay* vermelho na página.
+
+**63.1** `dist/` é a **saída do build**: os arquivos otimizados e minificados (HTML, CSS e JS) prontos para publicar em um servidor.
+
+**63.2** Não. `dist/` é gerada automaticamente e não deve ser editada à mão: qualquer alteração se perde no próximo build. O desenvolvimento acontece em `src/`.
+
+**65.** `npm install` — recria a `node_modules` a partir do `package.json`.
+
+**66.** `npm run dev`.
+
+**67.** Dois elementos irmãos sem pai (o `<h1>` e o `<p>`). Solução: envolver em um Fragment `<>...</>` ou em uma `div`.
+
+**68.** Trocar `class` por `className`.
+
+**69.** Porque `nome` está sem chaves: aparece a palavra "nome", não o valor da variável. Correção: `{nome}`.
+
+**70.** Falta a `key` no `<li>`: `<li key={aluno.id}>`.
+
+**71.** Verificar se o terminal está **na pasta do projeto**, onde fica o `package.json`. Se estiver em outra pasta, o Vite não encontra o projeto (erro do tipo `Could not read package.json` / `ENOENT`).
+
+### Questões teóricas (72)
+
+1. **SPA** — *Single Page Application*: aplicação de página única, em que o navegador carrega um HTML e o JavaScript troca o conteúdo.
+2. **MPA x SPA** — na MPA cada link carrega um documento novo do servidor; na SPA o documento é carregado uma vez e as telas são trocadas no cliente, sem recarregar.
+3. **React** — biblioteca JavaScript para construir interfaces a partir de componentes.
+4. **React substitui JavaScript?** Não. React é escrito em JavaScript e depende dele; só oferece uma forma declarativa de descrever a interface.
+5. **Componente** — função que devolve JSX e representa uma parte reutilizável da interface.
+6. **Node.js nesta aula** — executa o npm e o Vite; não é o back-end da aplicação.
+7. **npm** — gerenciador de pacotes do Node: instala dependências e executa scripts.
+8. **package.json** — identidade do projeto, scripts, dependências e versões.
+9. **node_modules** — pasta onde os pacotes são instalados; gerada por `npm install` e não versionada.
+10. **Vite** — servidor de desenvolvimento com HMR e ferramenta de build.
+11. **npm run dev** — inicia o servidor de desenvolvimento do Vite.
+12. **index.html** — o único documento HTML da SPA; contém a `#root` e carrega o `main.jsx`.
+13. **root** — elemento onde o React monta a aplicação.
+14. **main.jsx** — ponto de entrada: cria a raiz com `createRoot` e renderiza o `App`.
+15. **App.jsx** — componente raiz, que descreve a tela inteira.
+16. **JSX** — sintaxe semelhante a HTML usada dentro do JavaScript; o Vite a transforma em chamadas React.
+17. **className** — porque `class` é palavra reservada em JavaScript; o React converte `className` no atributo `class`.
+18. **Fragment** — agrupar elementos sem criar um nó extra no DOM.
+19. **Variável em JSX** — entre chaves: `{variavel}`.
+20. **key** — identifica cada item de uma lista para o React atualizar só o que mudou.
+21. **map()** — percorre o array e devolve um novo array de elementos JSX, um por item.
+22. **React elimina o CSS?** Não; o CSS continua necessário (aqui, `App.css` e `index.css`).
+23. **Flexbox e Grid continuam válidos?** Sim, são CSS puro e funcionam igual no React.
+24. **Por que não usamos useState?** Porque nesta aula os dados são fixos (constantes e arrays); `useState` serve para valores que mudam durante o uso.
+25. **Evolução da Aula 13** — pelo encadeamento da disciplina, o próximo passo é o **estado** com `useState`: dados que mudam, formulários e eventos (cadastrar, remover, filtrar) dentro do React.
